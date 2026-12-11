@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 教师列表</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 管理员</span>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">📊 统计首页</a>
+        <a th:href="@{/admin/books}">图书管理</a>
+        <a th:href="@{/admin/teachers}">教师管理</a>
+        <a th:href="@{/admin/selections}">征订记录</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-title">教师管理</div>
+
+        <div class="toolbar">
+            <a th:href="@{/admin/teachers/add}" class="btn btn-success">＋ 添加教师</a>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>角色</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(teachers)}">
+                <td colspan="4" style="text-align:center;color:#999;padding:30px;">暂无教师账号</td>
+            </tr>
+            <tr th:each="teacher : ${teachers}">
+                <td th:text="${teacher.id}"></td>
+                <td th:text="${teacher.name}"></td>
+                <td><span class="badge badge-on">教师</span></td>
+                <td>
+                    <a th:href="@{/admin/teachers/edit/{id}(id=${teacher.id})}" class="btn btn-warning btn-sm">编辑</a>
+                    <a th:href="@{/admin/teachers/delete/{id}(id=${teacher.id})}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('确认删除该教师账号？')">删除</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

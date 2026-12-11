@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 征订记录</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 管理员</span>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">📊 统计首页</a>
+        <a th:href="@{/admin/books}">图书管理</a>
+        <a th:href="@{/admin/teachers}">教师管理</a>
+        <a th:href="@{/admin/selections}">征订记录</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-title">选书征订记录</div>
+
+        <!-- 提示消息 -->
+        <div th:if="${msg}" class="alert alert-info" th:text="${msg}"></div>
+
+        <!-- 征订记录表格 -->
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>教师</th>
+                <th>书名</th>
+                <th>作者</th>
+                <th>出版社</th>
+                <th>书号(ISBN)</th>
+                <th>单价(元)</th>
+                <th>数量</th>
+                <th>金额(元)</th>
+                <th>状态</th>
+                <th>提交时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(pageInfo.list)}">
+                <td colspan="12" style="text-align:center;color:#999;padding:30px;">暂无征订记录</td>
+            </tr>
+            <tr th:each="sel : ${pageInfo.list}">
+                <td th:text="${sel.id}"></td>
+                <td th:text="${sel.teacherName}"></td>
+                <td th:text="${sel.bookName}"></td>
+                <td th:text="${sel.author}"></td>
+                <td th:text="${sel.press}"></td>
+                <td th:text="${sel.isbn}"></td>
+                <td th:text="${sel.price}"></td>
+                <td th:text="${sel.num}"></td>
+                <td th:text="${#numbers.formatDecimal(sel.totalPrice, 1, 2)}"></td>
+                <td>
+                    <span class="badge badge-pending" th:if="${sel.status == 'PENDING'}" th:text="${sel.statusText}"></span>
+                    <span class="badge badge-on" th:if="${sel.status == 'DONE'}" th:text="${sel.statusText}"></span>
+                    <span class="badge badge-off" th:if="${sel.status == 'CANCELLED'}" th:text="${sel.statusText}"></span>
+                </td>
+                <td th:text="${sel.createTimeText}"></td>
+                <td>
+                    <a th:if="${sel.status == 'PENDING'}"
+                       th:href="@{/admin/selections/complete/{id}(id=${sel.id})}" class="btn btn-success btn-sm"
+                       onclick="return confirm('确认将该征订单标记为已完成？')">完成</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- 分页导航 -->
+        <div class="pagination" th:if="${pageInfo.pages > 0}">
+            <a th:href="@{/admin/selections(pageNum=1)}"
+               th:class="${pageInfo.hasPreviousPage} ? '' : 'disabled'">首页</a>
+            <a th:href="@{/admin/selections(pageNum=${pageInfo.prePage})}"
+               th:class="${pageInfo.hasPreviousPage} ? '' : 'disabled'">上一页</a>
+
+            <th:block th:each="nav : ${pageInfo.navigatepageNums}">
+                <a th:href="@{/admin/selections(pageNum=${nav})}"
+                   th:text="${nav}"
+                   th:class="${nav == pageInfo.pageNum} ? 'active' : ''"></a>
+            </th:block>
+
+            <a th:href="@{/admin/selections(pageNum=${pageInfo.nextPage})}"
+               th:class="${pageInfo.hasNextPage} ? '' : 'disabled'">下一页</a>
+            <a th:href="@{/admin/selections(pageNum=${pageInfo.pages})}"
+               th:class="${pageInfo.hasNextPage} ? '' : 'disabled'">末页</a>
+
+            <span class="total">共 <strong th:text="${pageInfo.total}"></strong> 条，
+                第 <strong th:text="${pageInfo.pageNum}"></strong> /
+                <strong th:text="${pageInfo.pages}"></strong> 页</span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.as.textbook.mapper.BookMapper">
+
+    <!-- 结果映射：Book对象与 t_books 表列的对应关系（ORM映射）-->
+    <resultMap id="BookResultMap" type="Book">
+        <id     property="id"     column="id"/>
+        <result property="name"   column="name"/>
+        <result property="author" column="author"/>
+        <result property="press"  column="press"/>
+        <result property="isbn"   column="isbn"/>
+        <result property="price"  column="price"/>
+        <result property="num"    column="num"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <!-- 查询所有图书 -->
+    <select id="findAll" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        ORDER BY id DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据ISBN查询 -->
+    <select id="findByIsbn" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        WHERE isbn = #{isbn}
+    </select>
+
+    <!-- 模糊查询：书号、书名、作者三字段模糊匹配 -->
+    <select id="findByKeyword" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (isbn  LIKE CONCAT('%', #{keyword}, '%')
+                OR name   LIKE CONCAT('%', #{keyword}, '%')
+                OR author LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 查询在架图书（供教师选书） -->
+    <select id="findAvailable" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        WHERE status = 1
+        ORDER BY id DESC
+    </select>
+
+    <!-- 统计图书总数 -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM t_books
+    </select>
+
+    <!-- 按状态统计图书数量（仪表盘） -->
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM t_books WHERE status = #{status}
+    </select>
+
+    <!-- 查询库存偏低的在架图书（仪表盘预警） -->
+    <select id="findLowStock" resultMap="BookResultMap">
+        SELECT id, name, author, press, isbn, price, num, status
+        FROM t_books
+        WHERE status = 1 AND num &lt;= #{threshold}
+        ORDER BY num ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 新增图书 -->
+    <insert id="insert" parameterType="Book" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_books (name, author, press, isbn, price, num, status)
+        VALUES (#{name}, #{author}, #{press}, #{isbn}, #{price}, #{num}, #{status})
+    </insert>
+
+    <!-- 修改图书（动态SQL，只更新非空字段） -->
+    <update id="update" parameterType="Book">
+        UPDATE t_books
+        <set>
+            <if test="name   != null and name   != ''">name   = #{name},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
+            <if test="press  != null and press  != ''">press  = #{press},</if>
+            <if test="isbn   != null and isbn   != ''">isbn   = #{isbn},</if>
+            <if test="price  != null">price  = #{price},</if>
+            <if test="num    != null">num    = #{num},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除图书 -->
+    <delete id="deleteById">
+        DELETE FROM t_books WHERE id = #{id}
+    </delete>
+
+    <!-- 更新库存数量（教师提交选书后扣减） -->
+    <update id="updateNum">
+        UPDATE t_books SET num = num - #{num} WHERE id = #{id} AND num >= #{num}
+    </update>
+
+    <!-- 撤销征订时恢复库存数量 -->
+    <update id="restoreNum">
+        UPDATE t_books SET num = num + #{num} WHERE id = #{id}
+    </update>
+
+</mapper>

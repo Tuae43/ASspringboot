@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 教师选书</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 教师端</span>
+    <div class="nav-links">
+        <span style="color:#cce5ff;font-size:14px;" th:text="'欢迎，' + ${session.loginUser.name}"></span>
+        <a th:href="@{/teacher/books}">教材列表</a>
+        <a th:href="@{/teacher/selections}">我的征订</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-title">图书列表 · 选择教材</div>
+
+        <!-- 提示消息 -->
+        <div th:if="${msg}" th:class="${msg.contains('成功')} ? 'alert alert-success' : 'alert alert-danger'" th:text="${msg}"></div>
+
+        <!-- 搜索工具栏 -->
+        <form th:action="@{/teacher/books}" method="get" class="toolbar">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="输入书号、书名或作者名搜索">
+            <button type="submit" class="btn btn-primary">🔍 搜索</button>
+            <a th:href="@{/teacher/books}" class="btn btn-default">重置</a>
+        </form>
+
+        <!-- 图书表格（含选书表单） -->
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>书名</th>
+                <th>作者</th>
+                <th>出版社</th>
+                <th>书号(ISBN)</th>
+                <th>价格(元)</th>
+                <th>库存</th>
+                <th>状态</th>
+                <th>选书数量</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(pageInfo.list)}">
+                <td colspan="10" style="text-align:center;color:#999;padding:30px;">暂无图书数据</td>
+            </tr>
+            <tr th:each="book : ${pageInfo.list}">
+                <td th:text="${book.id}"></td>
+                <td th:text="${book.name}"></td>
+                <td th:text="${book.author}"></td>
+                <td th:text="${book.press}"></td>
+                <td th:text="${book.isbn}"></td>
+                <td th:text="${book.price}"></td>
+                <td th:text="${book.num}"></td>
+                <td>
+                    <span class="badge badge-on"  th:if="${book.status == 1}">在架</span>
+                    <span class="badge badge-off" th:if="${book.status == 0}">下架</span>
+                </td>
+                <td>
+                    <!-- 仅在架且有库存的图书才能选 -->
+                    <form th:if="${book.status == 1 and book.num > 0}"
+                          th:action="@{/teacher/books/select}" method="post"
+                          style="display:inline;">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <input type="number" name="num" value="1" min="1"
+                               th:max="${book.num}" class="num-input">
+                        <button type="submit" class="btn btn-success btn-sm"
+                                onclick="return confirm('确认提交选书？')">提交</button>
+                    </form>
+                    <span th:if="${book.status == 0}" style="color:#999;font-size:13px;">已下架</span>
+                    <span th:if="${book.status == 1 and book.num <= 0}" style="color:#e53935;font-size:13px;">库存不足</span>
+                </td>
+                <td></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- 分页导航 -->
+        <div class="pagination" th:if="${pageInfo.pages > 0}">
+            <a th:href="@{/teacher/books(pageNum=1,keyword=${keyword})}"
+               th:class="${pageInfo.hasPreviousPage} ? '' : 'disabled'">首页</a>
+            <a th:href="@{/teacher/books(pageNum=${pageInfo.prePage},keyword=${keyword})}"
+               th:class="${pageInfo.hasPreviousPage} ? '' : 'disabled'">上一页</a>
+
+            <th:block th:each="nav : ${pageInfo.navigatepageNums}">
+                <a th:href="@{/teacher/books(pageNum=${nav},keyword=${keyword})}"
+                   th:text="${nav}"
+                   th:class="${nav == pageInfo.pageNum} ? 'active' : ''"></a>
+            </th:block>
+
+            <a th:href="@{/teacher/books(pageNum=${pageInfo.nextPage},keyword=${keyword})}"
+               th:class="${pageInfo.hasNextPage} ? '' : 'disabled'">下一页</a>
+            <a th:href="@{/teacher/books(pageNum=${pageInfo.pages},keyword=${keyword})}"
+               th:class="${pageInfo.hasNextPage} ? '' : 'disabled'">末页</a>
+
+            <span class="total">共 <strong th:text="${pageInfo.total}"></strong> 条，
+                第 <strong th:text="${pageInfo.pageNum}"></strong> /
+                <strong th:text="${pageInfo.pages}"></strong> 页</span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

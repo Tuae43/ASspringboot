@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 我的征订</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 教师端</span>
+    <div class="nav-links">
+        <span style="color:#cce5ff;font-size:14px;" th:text="'欢迎，' + ${session.loginUser.name}"></span>
+        <a th:href="@{/teacher/books}">教材列表</a>
+        <a th:href="@{/teacher/selections}">我的征订</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-title">我的征订记录</div>
+
+        <!-- 提示消息 -->
+        <div th:if="${msg}" th:class="${msg.contains('成功')} ? 'alert alert-success' : 'alert alert-danger'" th:text="${msg}"></div>
+
+        <!-- 征订记录表格 -->
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>书名</th>
+                <th>作者</th>
+                <th>出版社</th>
+                <th>书号(ISBN)</th>
+                <th>单价(元)</th>
+                <th>数量</th>
+                <th>金额(元)</th>
+                <th>状态</th>
+                <th>提交时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(selections)}">
+                <td colspan="11" style="text-align:center;color:#999;padding:30px;">
+                    暂无征订记录，去<a th:href="@{/teacher/books}" style="color:#1976d2;">教材列表</a>选书吧
+                </td>
+            </tr>
+            <tr th:each="sel : ${selections}">
+                <td th:text="${sel.id}"></td>
+                <td th:text="${sel.bookName}"></td>
+                <td th:text="${sel.author}"></td>
+                <td th:text="${sel.press}"></td>
+                <td th:text="${sel.isbn}"></td>
+                <td th:text="${sel.price}"></td>
+                <td th:text="${sel.num}"></td>
+                <td th:text="${#numbers.formatDecimal(sel.totalPrice, 1, 2)}"></td>
+                <td>
+                    <span class="badge badge-pending" th:if="${sel.status == 'PENDING'}" th:text="${sel.statusText}"></span>
+                    <span class="badge badge-on" th:if="${sel.status == 'DONE'}" th:text="${sel.statusText}"></span>
+                    <span class="badge badge-off" th:if="${sel.status == 'CANCELLED'}" th:text="${sel.statusText}"></span>
+                </td>
+                <td th:text="${sel.createTimeText}"></td>
+                <td>
+                    <a th:if="${sel.status == 'PENDING'}"
+                       th:href="@{/teacher/selections/cancel/{id}(id=${sel.id})}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('确认撤销该征订单？撤销后对应库存将恢复。')">撤销</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

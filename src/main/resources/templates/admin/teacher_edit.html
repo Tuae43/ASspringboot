@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 编辑教师</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 管理员</span>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">📊 统计首页</a>
+        <a th:href="@{/admin/books}">图书管理</a>
+        <a th:href="@{/admin/teachers}">教师管理</a>
+        <a th:href="@{/admin/selections}">征订记录</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card" style="max-width:480px;">
+        <div class="page-title">编辑教师</div>
+        <div th:if="${msg}" class="alert alert-danger" th:text="${msg}"></div>
+
+        <form th:action="@{/admin/teachers/edit}" method="post">
+            <input type="hidden" name="id" th:value="${teacher.id}">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="name" th:value="${teacher.name}" required>
+            </div>
+            <div class="form-group">
+                <label>新密码</label>
+                <input type="password" name="password" placeholder="不修改请留空">
+                <p class="hint">如不修改密码请留空</p>
+            </div>
+            <input type="hidden" name="role" value="TEACHER">
+            <div class="form-group" style="margin-top:24px;">
+                <button type="submit" class="btn btn-warning">✔ 保存修改</button>
+                <a th:href="@{/admin/teachers}" class="btn btn-default" style="margin-left:10px;">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

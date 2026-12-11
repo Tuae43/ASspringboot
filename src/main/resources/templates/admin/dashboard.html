@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 数据统计</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 管理员</span>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">📊 统计首页</a>
+        <a th:href="@{/admin/books}">图书管理</a>
+        <a th:href="@{/admin/teachers}">教师管理</a>
+        <a th:href="@{/admin/selections}">征订记录</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="page-title">数据统计仪表盘</div>
+
+        <!-- 统计卡片 -->
+        <div class="stat-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-value" th:text="${bookCount}"></div>
+                <div class="stat-label">📚 图书总数</div>
+                <div class="stat-sub">
+                    在架 <span th:text="${onShelfCount}"></span> / 下架 <span th:text="${offShelfCount}"></span>
+                </div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-value" th:text="${teacherCount}"></div>
+                <div class="stat-label">👨‍🏫 教师账号数</div>
+                <div class="stat-sub">可提交教材征订</div>
+            </div>
+            <div class="stat-card stat-orange">
+                <div class="stat-value" th:text="${selectionTotal}"></div>
+                <div class="stat-label">📋 征订单总数</div>
+                <div class="stat-sub">
+                    待处理 <span th:text="${selectionPending}"></span> · 已完成
+                    <span th:text="${selectionDone}"></span> · 已撤销 <span th:text="${selectionCancelled}"></span>
+                </div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-value" th:text="${#lists.size(lowStockBooks)}"></div>
+                <div class="stat-label">⚠️ 低库存预警</div>
+                <div class="stat-sub">在架且库存 ≤ <span th:text="${lowStockThreshold}"></span> 本</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
+        <!-- 低库存预警 -->
+        <div class="card" style="flex:1; min-width:420px;">
+            <div class="page-title" style="font-size:17px;">⚠️ 低库存预警图书</div>
+            <table>
+                <thead>
+                <tr>
+                    <th>书名</th>
+                    <th>作者</th>
+                    <th>出版社</th>
+                    <th>库存</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(lowStockBooks)}">
+                    <td colspan="4" style="text-align:center;color:#999;padding:30px;">库存充足，暂无预警</td>
+                </tr>
+                <tr th:each="book : ${lowStockBooks}">
+                    <td th:text="${book.name}"></td>
+                    <td th:text="${book.author}"></td>
+                    <td th:text="${book.press}"></td>
+                    <td><span class="badge badge-off" th:text="${book.num}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 最近征订 -->
+        <div class="card" style="flex:1; min-width:420px;">
+            <div class="page-title" style="font-size:17px;">🕐 最近征订记录</div>
+            <table>
+                <thead>
+                <tr>
+                    <th>教师</th>
+                    <th>书名</th>
+                    <th>数量</th>
+                    <th>状态</th>
+                    <th>时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentSelections)}">
+                    <td colspan="5" style="text-align:center;color:#999;padding:30px;">暂无征订记录</td>
+                </tr>
+                <tr th:each="sel : ${recentSelections}">
+                    <td th:text="${sel.teacherName}"></td>
+                    <td th:text="${sel.bookName}"></td>
+                    <td th:text="${sel.num}"></td>
+                    <td>
+                        <span class="badge badge-pending" th:if="${sel.status == 'PENDING'}" th:text="${sel.statusText}"></span>
+                        <span class="badge badge-on" th:if="${sel.status == 'DONE'}" th:text="${sel.statusText}"></span>
+                        <span class="badge badge-off" th:if="${sel.status == 'CANCELLED'}" th:text="${sel.statusText}"></span>
+                    </td>
+                    <td th:text="${sel.createTimeText}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin-top:10px;">
+        <a th:href="@{/admin/selections}" class="btn btn-primary">查看全部征订记录 →</a>
+    </div>
+</div>
+
+</body>
+</html>

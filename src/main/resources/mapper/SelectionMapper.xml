@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.as.textbook.mapper.SelectionMapper">
+
+    <!-- 结果映射：Selection对象与 t_selections 表及关联表列的对应关系（ORM映射）-->
+    <resultMap id="SelectionResultMap" type="Selection">
+        <id     property="id"          column="id"/>
+        <result property="userId"      column="user_id"/>
+        <result property="bookId"      column="book_id"/>
+        <result property="num"         column="num"/>
+        <result property="status"      column="status"/>
+        <result property="createTime"  column="create_time"/>
+        <!-- 关联查询的展示字段 -->
+        <result property="teacherName" column="teacher_name"/>
+        <result property="bookName"    column="book_name"/>
+        <result property="author"      column="author"/>
+        <result property="press"       column="press"/>
+        <result property="isbn"       column="isbn"/>
+        <result property="price"       column="price"/>
+    </resultMap>
+
+    <!-- 公共关联查询列：t_selections 关联 t_users 与 t_books -->
+    <sql id="selectWithJoin">
+        SELECT s.id, s.user_id, s.book_id, s.num, s.status, s.create_time,
+               u.name       AS teacher_name,
+               b.name       AS book_name,
+               b.author     AS author,
+               b.press      AS press,
+               b.isbn       AS isbn,
+               b.price      AS price
+        FROM t_selections s
+        LEFT JOIN t_users u ON s.user_id = u.id
+        LEFT JOIN t_books b ON s.book_id = b.id
+    </sql>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="SelectionResultMap">
+        <include refid="selectWithJoin"/>
+        WHERE s.id = #{id}
+    </select>
+
+    <!-- 查询某教师的全部征订记录 -->
+    <select id="findByUserId" resultMap="SelectionResultMap">
+        <include refid="selectWithJoin"/>
+        WHERE s.user_id = #{userId}
+        ORDER BY s.id DESC
+    </select>
+
+    <!-- 查询全部征订记录（管理员） -->
+    <select id="findAll" resultMap="SelectionResultMap">
+        <include refid="selectWithJoin"/>
+        ORDER BY s.id DESC
+    </select>
+
+    <!-- 查询最近的征订记录（仪表盘） -->
+    <select id="findRecent" resultMap="SelectionResultMap">
+        <include refid="selectWithJoin"/>
+        ORDER BY s.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计征订记录总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM t_selections
+    </select>
+
+    <!-- 按状态统计征订记录数量 -->
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM t_selections WHERE status = #{status}
+    </select>
+
+    <!-- 新增征订记录 -->
+    <insert id="insert" parameterType="Selection" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_selections (user_id, book_id, num, status, create_time)
+        VALUES (#{userId}, #{bookId}, #{num}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新征订记录状态（仅允许修改状态字段） -->
+    <update id="updateStatus">
+        UPDATE t_selections SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>

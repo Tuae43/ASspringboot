@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>教材管理 - 添加图书</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <span class="logo">📚 教材管理系统 · 管理员</span>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">📊 统计首页</a>
+        <a th:href="@{/admin/books}">图书管理</a>
+        <a th:href="@{/admin/teachers}">教师管理</a>
+        <a th:href="@{/admin/selections}">征订记录</a>
+        <a th:href="@{/password}">修改密码</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card" style="max-width:560px;">
+        <div class="page-title">添加图书</div>
+        <div th:if="${msg}" class="alert alert-danger" th:text="${msg}"></div>
+
+        <form th:action="@{/admin/books/add}" method="post">
+            <div class="form-group">
+                <label>书名 <span style="color:red">*</span></label>
+                <input type="text" name="name" th:value="${book.name}" placeholder="请输入书名" required>
+            </div>
+            <div class="form-group">
+                <label>作者 <span style="color:red">*</span></label>
+                <input type="text" name="author" th:value="${book.author}" placeholder="请输入作者" required>
+            </div>
+            <div class="form-group">
+                <label>出版社 <span style="color:red">*</span></label>
+                <input type="text" name="press" th:value="${book.press}" placeholder="请输入出版社" required>
+            </div>
+            <div class="form-group">
+                <label>书号(ISBN)</label>
+                <input type="text" name="isbn" th:value="${book.isbn}" placeholder="请输入ISBN书号">
+            </div>
+            <div class="form-group">
+                <label>价格(元) <span style="color:red">*</span></label>
+                <input type="number" name="price" th:value="${book.price}" placeholder="0.00" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label>库存数量 <span style="color:red">*</span></label>
+                <input type="number" name="num" th:value="${book.num}" placeholder="0" min="0" required>
+            </div>
+            <div class="form-group">
+                <label>图书状态</label>
+                <select name="status">
+                    <option value="1" th:selected="${book.status == 1}">在架</option>
+                    <option value="0" th:selected="${book.status == 0}">下架</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-top:24px;">
+                <button type="submit" class="btn btn-success">✔ 保存</button>
+                <a th:href="@{/admin/books}" class="btn btn-default" style="margin-left:10px;">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
